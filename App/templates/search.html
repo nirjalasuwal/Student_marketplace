@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}
+Search - Student Marketplace
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/browse.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="browse-container">
+
+    <div class="browse-header">
+
+        {% if query %}
+
+            <h1>Search Results</h1>
+
+            <p>
+                Results for "{{ query }}"
+            </p>
+
+        {% else %}
+
+            <h1>Search Products</h1>
+
+            <p>
+                Search for products by name or category.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    {% if products %}
+
+        <div class="products">
+
+            {% for product in products %}
+
+            <a
+                href="{% url 'buy_product' product.id %}"
+                class="product-card-link"
+            >
+
+                <div class="product-card">
+
+                    <div class="product-image">
+
+                        {% if product.image %}
+                            <img
+                                src="{{ product.image.url }}"
+                                alt="{{ product.name }}"
+                            >
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="product-info">
+
+                        <div class="product-category">
+                            {{ product.category }}
+                        </div>
+
+                        <h3>
+                            {{ product.name }}
+                        </h3>
+
+                        <div class="product-location">
+                            📍 {{ product.location }}
+                        </div>
+
+                        <div class="product-bottom">
+
+                            <span class="price">
+                                Rs. {{ product.price }}
+                            </span>
+
+                            <span class="buy-btn">
+                                BUY
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-products">
+
+            <h2>No products found</h2>
+
+            {% if query %}
+                <p>
+                    No products match "{{ query }}".
+                </p>
+            {% else %}
+                <p>
+                    Enter a product name or category to search.
+                </p>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

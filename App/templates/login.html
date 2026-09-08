@@ -1,0 +1,163 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Log in - Student Marketplace</title>
+
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <div class="auth-wrapper">
+
+            
+            <section class="auth-card">
+
+                <!-- LEFT: LOGIN FORM -->
+                <div class="form-side">
+
+                    <div class="form-content">
+
+                        <h1>Welcome back!</h1>
+
+                        <p class="subtitle">
+                            Enter your Credentials to access your account
+                        </p>
+
+
+                        <form method="post">
+                              {% csrf_token %}
+                               <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+                            <div class="form-group">
+
+                                <label for="username">
+                                    Username
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="username"
+                                    name="username"
+                                    placeholder="Enter your username"
+                                >
+
+                            </div>
+
+                            
+                            <!-- Email -->
+                            <div class="form-group">
+
+                                <label for="email">
+                                    Email address
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    placeholder="Enter your email"
+                                >
+
+                            </div>
+
+
+                            <!-- Password -->
+                            <div class="form-group">
+
+                                <div class="password-row">
+
+                                    <label for="password">
+                                        Password
+                                    </label>
+
+                                    <!-- <a href="#" class="forgot">
+                                        Forgot password?
+                                    </a> -->
+
+                                </div>
+
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Password"
+                                >
+
+                            </div>
+
+
+                            <!-- Remember me -->
+                            <div class="checkbox-row">
+
+                                <input
+                                    type="checkbox"
+                                    id="remember"
+                                    name="remember"
+                                >
+
+                                <label for="remember">
+                                    Remember me for 30 days
+                                </label>
+
+                            </div>
+
+
+                            <!-- Login button -->
+                            <button
+                                type="submit"
+                                class="primary-btn"
+                            >
+                                Login
+                            </button>
+
+                        </form>
+                     <div>
+                     {% for message in messages %}
+                     <h3>{{ message }}</h3>
+                     {% endfor %}
+                    </div>
+
+                        <!-- Signup -->
+                        <p class="bottom-text">
+
+                            Don't have an account?
+
+                            <a href="{% url 'signup' %}">
+                                Sign Up
+                            </a>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT: IMAGE -->
+                <div class="image-side">
+
+                    <img
+                        src="{% static 'pics/main.png' %}"
+                        alt="Student Marketplace"
+                    >
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

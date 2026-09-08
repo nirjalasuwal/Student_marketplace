@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+My Profile - Student Marketplace
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <!-- Profile Header / Account Card -->
+    <section class="profile-card">
+        <div class="profile-avatar">
+            {{ user.username|make_list|first|upper }}
+        </div>
+
+        <div class="profile-info">
+            <h1 class="profile-username">{{ user.username }}</h1>
+            {% if user.email %}
+                <p class="profile-email">{{ user.email }}</p>
+            {% endif %}
+
+            <div class="paypal-badge-wrap">
+                {% if paypal_account and paypal_account.is_connected and paypal_account.paypal_merchant_id %}
+                    <span class="status-badge connected">
+                        <span class="badge-dot">✓</span> PayPal Connected
+                    </span>
+                    <span class="merchant-id-note">Merchant ID: {{ paypal_account.paypal_merchant_id }}</span>
+                {% else %}
+
+                    <span class="status-badge not-connected">
+                        PayPal Not Connected
+                    </span>
+                    <a href="{% url 'connect_paypal' %}?next={% url 'profile' %}" class="btn-connect-paypal">
+                        Connect PayPal
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: MY PURCHASES -->
+    <section class="history-section">
+        <div class="section-header">
+            <h2>My Purchases</h2>
+            <span class="item-count">{{ my_purchases|length }} orders</span>
+        </div>
+
+        {% if my_purchases %}
+            <div class="orders-table-wrapper">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Seller</th>
+                            <th>Price</th>
+                            <th>Order Date</th>
+                            <th>Order Status</th>
+                            <th>Payment Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in my_purchases %}
+                            <tr>
+                                <td class="col-product">
+                                    <div class="product-cell">
+                                        {% if order.product.image %}
+                                            <img src="{{ order.product.image.url }}" alt="{{ order.product.name }}" class="table-thumb">
+                                        {% else %}
+                                            <div class="table-thumb no-img">📦</div>
+                                        {% endif %}
+                                        <div>
+                                            <a href="{% url 'buy_product' order.product.id %}" class="product-title-link">
+                                                <strong>{{ order.product.name }}</strong>
+                                            </a>
+                                            {% if order.product.category %}
+                                                <span class="product-sub">{{ order.product.category.name }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ order.seller.username }}</td>
+                                <td><strong class="price-text">Rs. {{ order.amount }}</strong></td>
+                                <td>{{ order.order_date|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="status-pill status-{{ order.status|lower }}">
+                                        {{ order.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-pill status-{{ order.payment.status|default:'Pending'|lower }}">
+                                        {{ order.payment.status|default:"Pending" }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-history-card">
+                <p>You haven't purchased any items yet.</p>
+                <a href="{% url 'browse_all' %}" class="action-link">Browse Marketplace →</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- SECTION: MY SALES -->
+    <section class="history-section">
+        <div class="section-header">
+            <h2>My Sales</h2>
+            <span class="item-count">{{ my_sales|length }} sales</span>
+        </div>
+
+        {% if my_sales %}
+            <div class="orders-table-wrapper">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Buyer</th>
+                            <th>Price</th>
+                            <th>Order Date</th>
+                            <th>Order Status</th>
+                            <th>Payment Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in my_sales %}
+                            <tr>
+                                <td class="col-product">
+                                    <div class="product-cell">
+                                        {% if sale.product.image %}
+                                            <img src="{{ sale.product.image.url }}" alt="{{ sale.product.name }}" class="table-thumb">
+                                        {% else %}
+                                            <div class="table-thumb no-img">📦</div>
+                                        {% endif %}
+                                        <div>
+                                            <a href="{% url 'buy_product' sale.product.id %}" class="product-title-link">
+                                                <strong>{{ sale.product.name }}</strong>
+                                            </a>
+                                            {% if sale.product.category %}
+                                                <span class="product-sub">{{ sale.product.category.name }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ sale.buyer.username }}</td>
+                                <td><strong class="price-text">Rs. {{ sale.amount }}</strong></td>
+                                <td>{{ sale.order_date|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="status-pill status-{{ sale.status|lower }}">
+                                        {{ sale.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-pill status-{{ sale.payment.status|default:'Pending'|lower }}">
+                                        {{ sale.payment.status|default:"Pending" }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-history-card">
+                <p>You haven't made any sales yet.</p>
+                <a href="{% url 'sell' %}" class="action-link">List an Item for Sale →</a>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

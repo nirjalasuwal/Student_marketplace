@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+{% static "images" as picture %}
+
+{% block title %}Home - Student Marketplace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/index.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <p class="small-heading">STUDENT MARKETPLACE</p>
+        <h1>Find What You Need. <br>Sell What You Don't.</h1>
+        <p class="hero-description">Buy, sell and discover products from students</p>
+        <div class="hero-buttons">
+            <a href="{% url 'browse_all' %}" class="primary-button">Browse Products</a>
+            <a href="{% url 'sell' %}" class="secondary-button">Sell Your Item</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <img src="{% static 'pics/main.png' %}" alt="Student Marketplace">
+    </div>
+</section>
+
+<section class="categories-section">
+    <div class="section-heading">
+        <div><p class="small-heading">EXPLORE</p><h2>Shop by Category</h2></div>
+        <a href="{% url 'browse_all' %}" class="view-all">View all → </a>
+    </div>
+    <div class="categories">
+
+    {% for category in categories %}
+
+        <a
+            href="{% url 'browse_all' %}?category={{ category|urlencode }}"
+            class="category-card"
+        >
+
+            <div class="category-icon">
+    <img src="{% static 'pics/'|add:category|lower|add:'.png' %}" 
+         alt="{{ category }}">
+</div>
+
+            <h3>
+                {{ category }}
+            </h3>
+
+            <p>
+                Browse {{ category }}
+            </p>
+
+        </a>
+
+    {% empty %}
+
+        <p>No categories available.</p>
+
+    {% endfor %}
+
+</div>
+</section>
+
+<section class="products-section">
+    <div class="section-heading">
+        <div><p class="small-heading">STUDENTS ARE SELLING</p><h2>Featured Products</h2></div>
+    
+        <a href="{% url 'browse_all' %}" class="view-all">
+            View all →
+        </a>
+    </div>
+
+    <div class="products">
+
+        {% for product in products %}
+
+<a href="{% url 'buy_product' product.id %}" class="product-card-link">
+
+    <div class="product-card">
+
+        <div class="product-image">
+
+            {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}">
+            {% endif %}
+
+        </div>
+
+
+        <div class="product-info">
+
+            <p class="product-category">
+                {{ product.category }}
+            </p>
+
+            <h3>
+                {{ product.name }}
+            </h3>
+
+            <div class="product-bottom">
+
+                <span class="price">
+                    Rs. {{ product.price }}
+                </span>
+
+                <span class="buy-btn">
+                    BUY
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</a>
+
+{% endfor %}
+
+</section>
+        
+    </div>
+</section>
+        
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,542 @@
+/* =========================================
+   SELL PAGE
+========================================= */
+
+.sell-page {
+    width: 100%;
+    padding: 60px 20px 80px;
+}
+
+.sell-container {
+    width: 90%;
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+
+/* =========================================
+   HEADING
+========================================= */
+
+.sell-heading {
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #376622;
+
+    margin-bottom: 10px;
+}
+
+.sell-heading h1 {
+    font-size: 38px;
+    font-weight: 600;
+
+    margin-bottom: 10px;
+}
+
+.sell-subtitle {
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   SELL CARD
+========================================= */
+
+.sell-card {
+    width: 100%;
+
+    background: #ffffff;
+
+    border: 1px solid #e8e8e8;
+
+    border-radius: 16px;
+
+    padding: 45px;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+}
+
+
+/* =========================================
+   FORM GRID
+========================================= */
+
+.sell-form-grid {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 50px;
+}
+
+.form-column {
+    width: 100%;
+}
+
+
+/* =========================================
+   FORM GROUP
+========================================= */
+
+.sell-form-group {
+    margin-bottom: 25px;
+}
+
+.sell-form-group label {
+    display: block;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    margin-bottom: 8px;
+}
+
+.sell-form-group input,
+.sell-form-group select,
+.sell-form-group textarea {
+    width: 100%;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 7px;
+
+    padding: 12px;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    outline: none;
+
+    background: #ffffff;
+
+    color: #222;
+}
+
+.sell-form-group input,
+.sell-form-group select {
+    height: 45px;
+}
+
+.sell-form-group textarea {
+    min-height: 180px;
+
+    resize: vertical;
+}
+
+.sell-form-group input:focus,
+.sell-form-group select:focus,
+.sell-form-group textarea:focus {
+    border-color: #376622;
+}
+
+
+/* =========================================
+   IMAGE UPLOAD
+========================================= */
+
+.image-upload-box {
+    position: relative;
+
+    width: 100%;
+    height: 145px;
+
+    border: 1.5px dashed #cccccc;
+
+    border-radius: 8px;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    background: #fafafa;
+
+    overflow: hidden;
+
+    transition: 0.2s;
+}
+
+.image-upload-box:hover {
+    border-color: #376622;
+
+    background: #f8fbf6;
+}
+
+.image-upload-box input[type="file"] {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+
+    cursor: pointer;
+
+    z-index: 2;
+}
+
+.upload-content {
+    pointer-events: none;
+
+    text-align: center;
+}
+
+.upload-icon {
+    width: 35px;
+    height: 35px;
+
+    margin: 0 auto 8px;
+
+    border-radius: 50%;
+
+    background: #eef5eb;
+
+    color: #376622;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 18px;
+}
+
+.upload-content p {
+    font-size: 12px;
+
+    font-weight: 600;
+
+    margin-bottom: 4px;
+}
+
+.upload-content span {
+    font-size: 10px;
+
+    color: #999;
+}
+
+
+/* =========================================
+   IMAGE PREVIEW
+========================================= */
+
+.image-preview-container {
+    display: none;
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 2;
+}
+
+#image-preview {
+    width: 100%;
+    height: 100%;
+
+    /* Shows the complete image without zooming */
+    object-fit: contain;
+
+    background: #fafafa;
+
+    display: block;
+}
+
+
+/* =========================================
+   REMOVE IMAGE BUTTON
+========================================= */
+
+#remove-image {
+    position: absolute;
+
+    bottom: 10px;
+    right: 10px;
+
+    z-index: 10;
+
+    padding: 7px 13px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    background: #ffffff;
+
+    color: #d33;
+
+    font-size: 12px;
+
+    cursor: pointer;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+#remove-image:hover {
+    background: #fff5f5;
+}
+
+
+/* =========================================
+   PRICE
+========================================= */
+
+.price-input {
+    display: flex;
+
+    align-items: center;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 7px;
+
+    overflow: hidden;
+
+    height: 45px;
+}
+
+.price-input span {
+    padding: 0 12px;
+
+    color: #777;
+
+    font-size: 13px;
+
+    border-right: 1px solid #eeeeee;
+
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+}
+
+.price-input input {
+    border: none !important;
+
+    height: 100% !important;
+
+    border-radius: 0 !important;
+
+    outline: none;
+}
+
+
+/* =========================================
+   SUBMIT
+========================================= */
+
+.sell-submit {
+    margin-top: 40px;
+}
+
+.sell-button-main {
+    width: 100%;
+
+    height: 48px;
+
+    border: none;
+
+    border-radius: 7px;
+
+    background: #376622;
+
+    color: #ffffff;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.sell-button-main:hover {
+    background: #2d541b;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 800px) {
+
+    .sell-page {
+        padding: 40px 15px 60px;
+    }
+
+    .sell-container {
+        width: 95%;
+    }
+
+    .sell-card {
+        padding: 30px;
+    }
+
+    .sell-form-grid {
+        grid-template-columns: 1fr;
+
+        gap: 0;
+    }
+
+    .sell-heading h1 {
+        font-size: 32px;
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .sell-card {
+        padding: 22px;
+    }
+
+    .sell-heading h1 {
+        font-size: 28px;
+    }
+
+}
+
+/* =========================================
+   PAYPAL STATUS
+========================================= */
+
+.paypal-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: #eef7eb;
+    border: 1px solid #cce5c4;
+    border-radius: 6px;
+    color: #2b611a;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.paypal-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: #376622;
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+.paypal-status-box {
+    margin-top: 25px;
+    padding: 20px;
+    background: #fdfdfd;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+}
+
+.paypal-status-header strong {
+    color: #333;
+    font-size: 15px;
+}
+
+.paypal-status-box p {
+    margin: 8px 0 16px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.connect-paypal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+/* =========================================
+   ONBOARDING STEP (NOT CONNECTED)
+========================================= */
+
+.onboarding-card {
+    text-align: center;
+    padding: 60px 40px;
+}
+
+.onboarding-step-content {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.onboarding-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #eef7eb;
+    color: #376622;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+
+.onboarding-step-content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 12px;
+}
+
+.onboarding-desc {
+    font-size: 15px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.connect-paypal-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.onboarding-footer-note {
+    font-size: 13px;
+    color: #888;
+    margin-top: 20px;
+}
+.onboarding-card { display: flex; justify-content: center; align-items: center; text-align: center; padding: 55px 30px; min-height: 380px; }
+ .onboarding-step-content { max-width: 560px; width: 100%; } 
+ .onboarding-icon { width: 68px; height: 68px; margin: 0 auto 20px; border-radius: 50%; background: #f1f6ee; display: flex; 
+    align-items: center; justify-content: center; font-size: 28px; } 
+ .onboarding-label { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #315b22; margin-bottom: 12px; } 
+ .onboarding-card h2 { margin: 0 0 14px; font-size: 28px; font-weight: 700; color: #222; } 
+ .onboarding-desc { max-width: 480px; margin: 0 auto 28px; color: #777; font-size: 15px; line-height: 1.7; } 
+ .connect-paypal-action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 210px; padding: 14px 24px; 
+    text-decoration: none; transition: all 0.2s ease; } 
+ .connect-paypal-action-btn:hover { transform: translateY(-2px); } .button-arrow { font-size: 18px; transition: transform 0.2s ease; } 
+ .connect-paypal-action-btn:hover .button-arrow { transform: translateX(4px); } 
+ .onboarding-footer-note { margin-top: 18px; font-size: 12px; color: #999; }

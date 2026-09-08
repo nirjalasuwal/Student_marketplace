@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}
+Buy {{ product.name }} - Student Marketplace
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/buy.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="buy-page">
+
+    <!-- Page Header -->
+
+    <div class="buy-header">
+        <a href="{% url 'browse_all' %}" class="back-link">
+            ← Back to Browse
+        </a>
+
+        <h1>Purchase Product</h1>
+    </div>
+
+
+    <!-- Main Purchase Area -->
+
+    <div class="purchase-container">
+
+
+        <!-- LEFT: PRODUCT DETAILS -->
+
+        <div class="product-details">
+
+            <div class="product-image">
+
+                {% if product.image %}
+                    <img
+                        src="{{ product.image.url }}"
+                        alt="{{ product.name }}"
+                    >
+                {% else %}
+                    <div class="no-image">
+                        No Image Available
+                    </div>
+                {% endif %}
+
+            </div>
+
+
+            <div class="details-content">
+
+                <p class="product-category">
+                    {{ product.category }}
+                </p>
+
+                <h2>
+                    {{ product.name }}
+                </h2>
+
+                <div class="location">
+                    📍 {{ product.location }}
+                </div>
+
+
+                <div class="description">
+
+                    <h3>Description</h3>
+
+                    <p>
+                        {{ product.desc }}
+                    </p>
+
+                </div>
+
+
+                <div class="seller-info">
+
+                    <h3>Seller</h3>
+
+                    <p>
+                        {{ product.seller.username|default:"Student Seller" }}
+                        {% if product.seller_paypal_merchant_id %}
+                            <span class="seller-paypal-verified">✓ PayPal Verified</span>
+                        {% endif %}
+                    </p>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT: BILL -->
+
+        <div class="bill-card">
+
+            <h2>Order Summary</h2>
+
+
+            <div class="bill-product">
+
+                <span>
+                    {{ product.name }}
+                </span>
+
+                <span>
+                    Rs. {{ product.price }}
+                </span>
+
+            </div>
+
+
+            <div class="bill-line">
+                <span>Product price</span>
+                <span>Rs. {{ product.price }}</span>
+            </div>
+
+
+            <div class="bill-line">
+                <span>Delivery</span>
+                <span>Rs. 0</span>
+            </div>
+
+
+            <div class="bill-divider"></div>
+
+
+            <div class="bill-total">
+
+                <span>Total</span>
+
+                <strong>
+                    Rs. {{ product.price }}
+                </strong>
+
+            </div>
+
+
+            <!-- PayPal -->
+
+            <div class="payment-section">
+
+                <p class="payment-label">
+                    Secure payment
+                </p>
+
+                {% if is_own_product %}
+                    <div class="buy-status-notice own-product">
+                        This is your own product listing.
+                    </div>
+                {% elif is_sold %}
+                    <div class="buy-status-notice sold-item">
+                        This item has already been purchased.
+                    </div>
+                {% elif not seller_has_paypal %}
+                    <div class="buy-status-notice warning">
+                        The seller has not connected their PayPal account yet. Checkout is currently unavailable.
+                    </div>
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'login' %}?next={% url 'buy_product' product.id %}" class="paypal-btn login-paypal-btn">
+                        <span>Log in to pay with</span>
+                        <strong>PayPal</strong>
+                    </a>
+                {% else %}
+                    <form method="POST" action="{% url 'create_paypal_order' product.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="paypal-btn">
+                            <span>Pay with</span>
+                            <strong>PayPal</strong>
+                        </button>
+                    </form>
+                {% endif %}
+
+            </div>
+
+
+            <p class="secure-text">
+                🔒 Your payment is securely processed through PayPal.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

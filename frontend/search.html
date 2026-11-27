@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search - Student Marketplace</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/browse.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="logo">Student Marketplace</a>
+
+            <div class="search-container">
+                <form id="navbar-search-form" class="search-form">
+                    <input type="text" name="q" id="navbar-search-input" class="search-input" placeholder="Search for products...">
+                    <button type="submit" class="search-button">Search</button>
+                </form>
+            </div>
+
+            <nav class="nav-actions" id="nav-actions"></nav>
+        </div>
+    </header>
+
+    <div id="global-alerts" class="global-alerts"></div>
+
+    <main>
+        <div class="browse-container">
+            <div class="browse-header">
+                <h1 id="search-heading">Search Products</h1>
+                <p id="search-subtitle">Search for products by name or category.</p>
+            </div>
+            <div id="search-results"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Made for students, by students.</p>
+    </footer>
+
+    <script src="js/env.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/search.js"></script>
+</body>
+</html>

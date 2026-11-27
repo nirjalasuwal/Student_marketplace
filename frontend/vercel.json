@@ -1,0 +1,4 @@
+{
+  "buildCommand": "printf 'window.ENV = { BACKEND_API_URL: \"%s\" };\\n' \"${BACKEND_API_URL:-}\" > js/env.js",
+  "outputDirectory": "."
+}

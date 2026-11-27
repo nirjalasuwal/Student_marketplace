@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Student Marketplace</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="logo">Student Marketplace</a>
+
+            <div class="search-container">
+                <form id="navbar-search-form" class="search-form">
+                    <input type="text" name="q" id="navbar-search-input" class="search-input" placeholder="Search for products...">
+                    <button type="submit" class="search-button">Search</button>
+                </form>
+            </div>
+
+            <nav class="nav-actions" id="nav-actions"></nav>
+        </div>
+    </header>
+
+    <div id="global-alerts" class="global-alerts"></div>
+
+    <main>
+        <div class="profile-page">
+            <section class="profile-card">
+                <div class="profile-avatar" id="profile-avatar"></div>
+
+                <div class="profile-info">
+                    <h1 class="profile-username" id="profile-username"></h1>
+                    <p class="profile-email" id="profile-email" style="display: none;"></p>
+                    <div class="paypal-badge-wrap" id="paypal-badge-wrap"></div>
+                </div>
+            </section>
+
+            <section class="history-section">
+                <div class="section-header">
+                    <h2>My Purchases</h2>
+                    <span class="item-count" id="purchases-count">0 orders</span>
+                </div>
+                <div id="purchases-content"></div>
+            </section>
+
+            <section class="history-section">
+                <div class="section-header">
+                    <h2>My Sales</h2>
+                    <span class="item-count" id="sales-count">0 sales</span>
+                </div>
+                <div id="sales-content"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Made for students, by students.</p>
+    </footer>
+
+    <script src="js/env.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Student Marketplace</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="logo">Student Marketplace</a>
+
+            <div class="search-container">
+                <form id="navbar-search-form" class="search-form">
+                    <input type="text" name="q" id="navbar-search-input" class="search-input" placeholder="Search for products...">
+                    <button type="submit" class="search-button">Search</button>
+                </form>
+            </div>
+
+            <nav class="nav-actions" id="nav-actions"></nav>
+        </div>
+    </header>
+
+    <div id="global-alerts" class="global-alerts"></div>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="small-heading">STUDENT MARKETPLACE</p>
+                <h1>Find What You Need. <br>Sell What You Don't.</h1>
+                <p class="hero-description">Buy, sell and discover products from students</p>
+                <div class="hero-buttons">
+                    <a href="browse.html" class="primary-button">Browse Products</a>
+                    <a href="sell.html" class="secondary-button">Sell Your Item</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="assets/pics/main.png" alt="Student Marketplace">
+            </div>
+        </section>
+
+        <section class="categories-section">
+            <div class="section-heading">
+                <div>
+                    <p class="small-heading">EXPLORE</p>
+                    <h2>Shop by Category</h2>
+                </div>
+                <a href="browse.html" class="view-all">View all → </a>
+            </div>
+            <div class="categories" id="categories-container"></div>
+        </section>
+
+        <section class="products-section">
+            <div class="section-heading">
+                <div>
+                    <p class="small-heading">STUDENTS ARE SELLING</p>
+                    <h2>Featured Products</h2>
+                </div>
+                <a href="browse.html" class="view-all">View all →</a>
+            </div>
+            <div class="products" id="products-container"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Made for students, by students.</p>
+    </footer>
+
+    <script src="js/env.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>

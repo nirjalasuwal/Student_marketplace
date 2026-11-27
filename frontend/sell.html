@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Item - Student Marketplace</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/sell.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="logo">Student Marketplace</a>
+
+            <div class="search-container">
+                <form id="navbar-search-form" class="search-form">
+                    <input type="text" name="q" id="navbar-search-input" class="search-input" placeholder="Search for products...">
+                    <button type="submit" class="search-button">Search</button>
+                </form>
+            </div>
+
+            <nav class="nav-actions" id="nav-actions"></nav>
+        </div>
+    </header>
+
+    <div id="global-alerts" class="global-alerts"></div>
+
+    <main class="sell-page">
+        <div class="sell-container">
+            <div id="sell-connected-section" style="display: none;">
+                <div class="sell-heading">
+                    <p class="eyebrow">SELL AN ITEM</p>
+                    <h1>Sell Your Item</h1>
+                    <p class="sell-subtitle">
+                        Fill in the details below to list your item for sale.
+                    </p>
+                </div>
+
+                <section class="sell-card">
+                    <form id="sell-form" enctype="multipart/form-data" class="sell-form">
+                        <div class="sell-form-grid">
+                            <div class="form-column">
+                                <div class="sell-form-group">
+                                    <label for="item-name">Item Name</label>
+                                    <input type="text" id="item-name" name="name" placeholder="e.g. TI-84 Calculator" required>
+                                </div>
+
+                                <div class="sell-form-group">
+                                    <label for="item-category">Category</label>
+                                    <select id="item-category" name="category" required>
+                                        <option value="" disabled selected>Select a category</option>
+                                    </select>
+                                </div>
+
+                                <div class="sell-form-group">
+                                    <label for="item-location">Location</label>
+                                    <input type="text" id="item-location" name="location" placeholder="e.g. Bhaktapur" required>
+                                </div>
+
+                                <div class="sell-form-group">
+                                    <label for="item-image">Item Image</label>
+                                    <div class="image-upload-box" id="image-upload-box">
+                                        <input type="file" id="item-image" name="image" accept="image/*">
+                                        <div class="upload-content" id="upload-content">
+                                            <div class="upload-icon">↑</div>
+                                            <p>Click to upload an image</p>
+                                            <span>PNG, JPG or JPEG</span>
+                                        </div>
+                                        <div class="image-preview-container" id="image-preview-container">
+                                            <img id="image-preview" src="" alt="Image Preview">
+                                            <button type="button" id="remove-image">Remove</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-column">
+                                <div class="sell-form-group">
+                                    <label for="item-desc">Description</label>
+                                    <textarea id="item-desc" name="desc" rows="8" placeholder="Describe the item's condition, age, and any relevant details..."></textarea>
+                                </div>
+
+                                <div class="sell-form-group">
+                                    <label for="item-price">Price</label>
+                                    <div class="price-input">
+                                        <span>Rs.</span>
+                                        <input type="number" id="item-price" name="price" placeholder="0" min="0" step="1" required>
+                                    </div>
+                                </div>
+
+                                <div class="paypal-status-badge">
+                                    <span class="paypal-status-icon">✓</span> PayPal Connected
+                                </div>
+
+                                <div class="sell-submit">
+                                    <button type="submit" class="sell-button-main">List Item</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <div id="sell-onboarding-section" style="display: none;">
+                <section class="sell-card onboarding-card">
+                    <div class="onboarding-step-content">
+                        <div class="onboarding-icon">🔒</div>
+                        <span class="onboarding-label">SELLER VERIFICATION</span>
+                        <h2>Connect PayPal to Start Selling</h2>
+                        <p class="onboarding-desc">
+                            Connect your PayPal account first to receive payments securely.
+                        </p>
+                        <button type="button" id="connect-paypal-btn" class="sell-button-main connect-paypal-action-btn" style="border:0;cursor:pointer;">
+                            <span>Connect PayPal</span>
+                            <span class="button-arrow">→</span>
+                        </button>
+                        <p class="onboarding-footer-note">
+                            ✓ Secure PayPal connection &nbsp; • &nbsp; One-time setup
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Made for students, by students.</p>
+    </footer>
+
+    <script src="js/env.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/sell.js"></script>
+</body>
+</html>

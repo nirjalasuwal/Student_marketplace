@@ -1,1 +1,24 @@
+# Environment files
 .env
+backend/.env
+frontend/js/env.js
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+
+# Django
+backend/staticfiles/
+backend/db.sqlite3
+
+# macOS / Editors
+.DS_Store
+.vscode/
+.idea/

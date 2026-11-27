@@ -423,3 +423,145 @@ class MarketplaceFlowTests(TestCase):
         self.assertEqual(order.buyer, self.buyer)
 
 
+class DecoupledApiTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.seller = User.objects.create_user(
+            username="api_seller",
+            password="password123",
+            email="api_seller@example.com",
+        )
+        PayPalAccount.objects.create(
+            user=self.seller,
+            paypal_merchant_id="MERCHANT_API_123",
+            is_connected=True,
+        )
+        self.buyer = User.objects.create_user(
+            username="api_buyer",
+            password="password123",
+            email="api_buyer@example.com",
+        )
+        self.category = Category.objects.create(name="Electronics")
+        self.item = product.objects.create(
+            seller=self.seller,
+            name="Scientific Calculator",
+            category=self.category,
+            location="Main Campus",
+            desc="Like new",
+            price=1200,
+        )
+
+    def test_health_and_catalog_endpoints(self):
+        health = self.client.get(reverse("api_health"))
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json()["database"], "connected")
+
+        cats = self.client.get(reverse("api_categories"))
+        self.assertEqual(cats.status_code, 200)
+        self.assertEqual(cats.json()["categories"][0]["name"], "Electronics")
+
+        prods = self.client.get(reverse("api_products") + "?grouped=1&category=electronices")
+        self.assertEqual(prods.status_code, 200)
+        self.assertIn("Electronics", prods.json()["categories"])
+
+        search = self.client.get(reverse("api_search_products") + "?q=Calculator")
+        self.assertEqual(search.status_code, 200)
+        self.assertEqual(len(search.json()["products"]), 1)
+
+        detail = self.client.get(reverse("api_product_detail", args=[self.item.id]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertTrue(detail.json()["seller_has_paypal"])
+        self.assertFalse(detail.json()["is_sold"])
+
+    def test_api_auth_signup_login_me_logout(self):
+        csrf_res = self.client.get(reverse("api_csrf"))
+        self.assertEqual(csrf_res.status_code, 200)
+        self.assertTrue(csrf_res.json()["csrfToken"])
+
+        signup_res = self.client.post(
+            reverse("api_signup"),
+            data='{"username": "newstudent", "email": "new@example.com", "password1": "pass12345", "password2": "pass12345"}',
+            content_type="application/json",
+        )
+        self.assertEqual(signup_res.status_code, 201)
+
+        login_res = self.client.post(
+            reverse("api_login"),
+            data='{"username": "newstudent", "password": "pass12345"}',
+            content_type="application/json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+
+        me_res = self.client.get(reverse("api_auth_me"))
+        self.assertTrue(me_res.json()["authenticated"])
+        self.assertEqual(me_res.json()["user"]["username"], "newstudent")
+
+        logout_res = self.client.post(reverse("api_logout"))
+        self.assertEqual(logout_res.status_code, 200)
+        self.assertFalse(self.client.get(reverse("api_auth_me")).json()["authenticated"])
+
+    def test_api_create_product_and_profile(self):
+        # Unauthenticated rejected with 401 JSON
+        unauth = self.client.post(reverse("api_create_product"), data={"name": "X"})
+        self.assertEqual(unauth.status_code, 401)
+
+        # Buyer without PayPal rejected with 403
+        self.client.login(username="api_buyer", password="password123")
+        no_paypal = self.client.post(reverse("api_create_product"), data={"name": "X"})
+        self.assertEqual(no_paypal.status_code, 403)
+
+        # Connected seller creates product
+        self.client.login(username="api_seller", password="password123")
+        created = self.client.post(
+            reverse("api_create_product"),
+            data={
+                "name": "USB-C Hub",
+                "category": self.category.id,
+                "location": "Hostel B",
+                "desc": "Works great",
+                "price": "800",
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        self.assertTrue(product.objects.filter(name="USB-C Hub", seller=self.seller).exists())
+
+        prof = self.client.get(reverse("api_profile"))
+        self.assertEqual(prof.status_code, 200)
+        self.assertTrue(prof.json()["paypal_account"]["is_connected"])
+
+    @patch("App.api_views.create_paypal_order_api")
+    @patch("App.views.capture_paypal_order_api")
+    def test_api_paypal_checkout_and_frontend_return_redirect(self, mock_capture, mock_create):
+        mock_create.return_value = {
+            "id": "API_PP_ORDER_1",
+            "links": [{"rel": "approve", "href": "https://www.sandbox.paypal.com/checkoutnow?token=API_PP_ORDER_1"}],
+        }
+        mock_capture.return_value = {
+            "id": "API_PP_ORDER_1",
+            "status": "COMPLETED",
+            "purchase_units": [{"payments": {"captures": [{"id": "CAP_API_1", "status": "COMPLETED"}]}}],
+        }
+
+        self.client.login(username="api_buyer", password="password123")
+        create_res = self.client.post(reverse("api_create_paypal_order", args=[self.item.id]))
+        self.assertEqual(create_res.status_code, 200)
+        self.assertIn("approve_url", create_res.json())
+
+        ret_res = self.client.get(reverse("paypal_return") + "?frontend=1&token=API_PP_ORDER_1")
+        self.assertEqual(ret_res.status_code, 302)
+        self.assertIn("/profile.html", ret_res.url)
+        self.assertIn("alert_type=success", ret_res.url)
+
+    def test_paypal_test_removed_and_unauthenticated_callback_redirects_frontend(self):
+        self.assertEqual(self.client.get("/paypal/test/").status_code, 404)
+
+        ret_unauth = self.client.get(reverse("paypal_return") + "?frontend=1&token=TOK")
+        self.assertEqual(ret_unauth.status_code, 302)
+        self.assertIn("/login.html", ret_unauth.url)
+
+        cb_unauth = self.client.get(reverse("paypal_callback") + "?merchantIdInPayPal=M1")
+        self.assertEqual(cb_unauth.status_code, 302)
+        self.assertIn("/login.html", cb_unauth.url)
+
+
+

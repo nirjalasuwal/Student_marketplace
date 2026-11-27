@@ -1,3 +1,4 @@
+from urllib.parse import urlencode
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import authenticate, login, logout, models
@@ -354,11 +355,32 @@ def create_paypal_order(request, product_id):
 
 
 
-@login_required
+def _frontend_redirect(path, status=None, message=None, extra=None):
+    """Redirect back to the configured decoupled frontend URL with optional alert params."""
+    base = settings.FRONTEND_URL.rstrip("/")
+    params = {}
+    if status:
+        params["alert_type"] = status
+    if message:
+        params["alert_msg"] = message
+    if extra:
+        params.update(extra)
+    query = f"?{urlencode(params)}" if params else ""
+    return redirect(f"{base}{path}{query}")
+
+
 def paypal_return(request):
+    is_frontend = request.GET.get("frontend") == "1"
+    if not request.user.is_authenticated:
+        if is_frontend:
+            return _frontend_redirect("/login.html", "error", "Please log in to complete your PayPal checkout.")
+        return redirect(f"{reverse('login')}?next={request.get_full_path()}")
     token = request.GET.get("token")
     if not token:
-        messages.error(request, "PayPal order token missing.")
+        msg = "PayPal order token missing."
+        if is_frontend:
+            return _frontend_redirect("/browse.html", "error", msg)
+        messages.error(request, msg)
         return redirect("browse_all")
 
     payment = Payment.objects.select_related(
@@ -366,24 +388,36 @@ def paypal_return(request):
     ).filter(paypal_order_id=token).first()
 
     if not payment:
-        messages.error(request, "Payment record not found for this transaction.")
+        msg = "Payment record not found for this transaction."
+        if is_frontend:
+            return _frontend_redirect("/browse.html", "error", msg)
+        messages.error(request, msg)
         return redirect("browse_all")
 
     # Verify authenticated buyer owns the Django Payment
     if payment.order.buyer != request.user:
-        messages.error(request, "You are not authorized to complete this payment.")
+        msg = "You are not authorized to complete this payment."
+        if is_frontend:
+            return _frontend_redirect("/browse.html", "error", msg)
+        messages.error(request, msg)
         return redirect("browse_all")
 
     # Prevent duplicate captures
     if payment.status == "Completed" and payment.order.status == "Completed":
-        messages.info(request, "This payment has already been completed.")
+        msg = "This payment has already been completed."
+        if is_frontend:
+            return _frontend_redirect("/profile.html", "info", msg)
+        messages.info(request, msg)
         return redirect("profile")
 
     idempotency_key = f"capture_{payment.id}_{token}"
     try:
         capture_data = capture_paypal_order_api(token, idempotency_key=idempotency_key)
     except Exception as e:
-        messages.error(request, "Failed to capture payment with PayPal. Please try again.")
+        msg = "Failed to capture payment with PayPal. Please try again."
+        if is_frontend:
+            return _frontend_redirect("/buy.html", "error", msg, {"id": payment.order.product.id})
+        messages.error(request, msg)
         return redirect("buy_product", product_id=payment.order.product.id)
 
     capture_status = capture_data.get("status")
@@ -406,19 +440,29 @@ def paypal_return(request):
             order.status = "Completed"
             order.save()
 
-        messages.success(request, f"Payment successful! You have purchased '{order.product.name}'.")
+        msg = f"Payment successful! You have purchased '{order.product.name}'."
+        if is_frontend:
+            return _frontend_redirect("/profile.html", "success", msg)
+        messages.success(request, msg)
         return redirect("profile")
     else:
         payment.status = "Failed"
         payment.save()
         payment.order.status = "Failed"
         payment.order.save()
-        messages.error(request, "PayPal could not capture the payment.")
+        msg = "PayPal could not capture the payment."
+        if is_frontend:
+            return _frontend_redirect("/buy.html", "error", msg, {"id": payment.order.product.id})
+        messages.error(request, msg)
         return redirect("buy_product", product_id=payment.order.product.id)
 
 
-@login_required
 def paypal_cancel(request):
+    is_frontend = request.GET.get("frontend") == "1"
+    if not request.user.is_authenticated:
+        if is_frontend:
+            return _frontend_redirect("/login.html", "error", "Please log in to view your order status.")
+        return redirect(f"{reverse('login')}?next={request.get_full_path()}")
     token = request.GET.get("token")
     if token:
         payment = Payment.objects.select_related(
@@ -431,13 +475,22 @@ def paypal_cancel(request):
                 payment.save()
                 payment.order.status = "Cancelled"
                 payment.order.save()
-                messages.info(request, "Your payment was cancelled.")
+                msg = "Your payment was cancelled."
+                if is_frontend:
+                    return _frontend_redirect("/buy.html", "info", msg, {"id": payment.order.product.id})
+                messages.info(request, msg)
                 return redirect("buy_product", product_id=payment.order.product.id)
             elif payment.order.buyer == request.user:
-                messages.info(request, "Payment cancellation received.")
+                msg = "Payment cancellation received."
+                if is_frontend:
+                    return _frontend_redirect("/buy.html", "info", msg, {"id": payment.order.product.id})
+                messages.info(request, msg)
                 return redirect("buy_product", product_id=payment.order.product.id)
 
-    messages.info(request, "Payment was cancelled.")
+    msg = "Payment was cancelled."
+    if is_frontend:
+        return _frontend_redirect("/browse.html", "info", msg)
+    messages.info(request, msg)
     return redirect("browse_all")
 
 
@@ -462,27 +515,6 @@ def profile_view(request):
         "my_purchases": my_purchases,
         "my_sales": my_sales,
     })
-
-
-def paypal_test(request):
-    url = "https://api-m.sandbox.paypal.com/v1/oauth2/token"
-
-    response = requests.post(
-        url,
-        auth=(
-            settings.PAYPAL_CLIENT_ID,
-            settings.PAYPAL_CLIENT_SECRET,
-        ),
-        data={
-            "grant_type": "client_credentials"
-        },
-        headers={
-            "Accept": "application/json",
-            "Accept-Language": "en_US",
-        },
-    )
-
-    return JsonResponse(response.json(), status=response.status_code)
 
 
 @login_required
@@ -510,24 +542,19 @@ def connect_paypal(request):
     )
 
     return redirect(next_url)
-@login_required
 def paypal_callback(request):
-
+    is_frontend = request.session.pop("paypal_frontend", False)
+    if not request.user.is_authenticated:
+        return _frontend_redirect("/login.html", "error", "Your session expired. Please log in and reconnect PayPal.")
     merchant_id = request.GET.get("merchantIdInPayPal")
 
     if not merchant_id:
-
-        messages.error(
-            request,
-            "PayPal merchant ID was not received."
-        )
-
-        return redirect(
-            request.session.get(
-                "paypal_next_url",
-                "/"
-            )
-        )
+        msg = "PayPal merchant ID was not received."
+        next_url = request.session.get("paypal_next_url", "/profile.html" if is_frontend else "/")
+        if is_frontend:
+            return _frontend_redirect(next_url, "error", msg)
+        messages.error(request, msg)
+        return redirect(next_url)
 
     PayPalAccount.objects.update_or_create(
         user=request.user,
@@ -537,17 +564,17 @@ def paypal_callback(request):
         }
     )
 
-    # Success notification
-    messages.success(
-        request,
-        "PayPal connected successfully! You can now list your product."
-    )
-
-    # Get the original page
+    msg = "PayPal connected successfully! You can now list your product."
     next_url = request.session.pop(
         "paypal_next_url",
-        "/"
+        "/profile.html" if is_frontend else "/"
     )
+
+    if is_frontend:
+        return _frontend_redirect(next_url, "success", msg)
+
+    # Success notification
+    messages.success(request, msg)
 
     return redirect(next_url)
 
